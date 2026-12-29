@@ -1,0 +1,146 @@
+lara started: 2026-12-29 15:34:13
+[remote] startup no valid cache machine=iPhone14,7 build=24A446 err=no-cache; fetching profile
+[remote] start mode=startup machine=iPhone14,7 build=24A446 kernel_uuid= key=343b81c8997b11a1
+[remote] ACCEPT url=https://lara-f2-profiles.pages.dev/v1/profile/iPhone14,7/24A446.json bytes=35061 etag=present cache_verify=1 err= apply=next-restart
+[remote] startup fetch result=1 status=accepted network_requests=1
+(offs) PROFILE SELECTED source=cached-signed machine=iPhone14,7 build=24A446 va_bits=39 slide_pin=4
+(offs) initialized from signed profile (va_bits=39)
+xpf start error: Failed to open kernelcache
+[lifecycle] scene active
+[lifecycle] handleSceneBecameActive dsready=false rcready=false wasDs=false wasRc=false inFlight=false suspend=false
+[lifecycle] maybeReinit active=true inFlight=false dsrunning=false dsready=false wasDs=false wasRc=false
+(offs) PROFILE SELECTED source=cached-signed machine=iPhone14,7 build=24A446 va_bits=39 slide_pin=4
+(offs) initialized from signed profile (va_bits=39)
+(offs) PROFILE SELECTED source=cached-signed machine=iPhone14,7 build=24A446 va_bits=39 slide_pin=4
+[libkrw] loadEnc=v52@0:8@16@24@32I40@?44
+[libkrw] unloadEnc=v44@0:8@16@24I32@?36
+[libkrw] compiler-clone transport available subtype=5 arch=h14 token=h14g (direct preferred)
+[libkrw] hwx template family=h14 subtype src=5 profile=5
+[libkrw] native templates selected family=h14 (f2leak_tpl_h14/leak23_h14) len21=294912 len23=294912
+[libkrw] SEALED_TEMPLATE catalog verified (read/write/exact/zero size+sha256)
+[libkrw] hwx template family=h14 subtype src=5 profile=5
+[libkrw] native templates selected family=h14 (f2leak_tpl_h14/leak23_h14) len21=294912 len23=294912
+[libkrw] benign attempt family=h14 subtype=5
+(ds) starting libkrw port (data-only KRW; kcall/RemoteCall disabled)
+[libkrw] pin: benign family=h14 mode=direct ph=0x8092
+[libkrw] pin: single sel0 family=h14 mode=direct kr=0x0 out40=0x121000000 out4c=0x70 dt=0.0ms
+[libkrw] pin: preparing lzfse trigger
+[libkrw] pin: groom park=800/800 n_sel0=200 ok=200 fail=0 kr0=0x0 held=28ms
+[libkrw] squeeze begin avail=3013MB cap=1903MB
+[libkrw] pin: lzfse trigger ready squeeze=1888MB avail=1122MB
+[libkrw] leak t=0.0s reads=1939 chains=72 best=0x29f70000 cnt=4 mask=0x2 second=2 ticks=0 parks=1
+[libkrw] leak t=2.0s reads=24023 chains=113 best=0xd8d1c000 cnt=14 mask=0x8 second=12 ticks=0 parks=1
+[libkrw] leak t=4.1s reads=57339 chains=113 best=0xd8d1c000 cnt=14 mask=0x8 second=12 ticks=0 parks=1
+[libkrw] leak t=6.1s reads=91292 chains=113 best=0xd8d1c000 cnt=14 mask=0x8 second=12 ticks=1 parks=2
+[libkrw] leak t=8.2s reads=125094 chains=113 best=0xd8d1c000 cnt=14 mask=0x8 second=12 ticks=1 parks=2
+[libkrw] slide pinned 0x30840000 loops=182 hits=1175 mask=0xf second=0
+[libkrw] pin cleanup start
+[libkrw] pin cleanup harvest joined
+[libkrw] pin cleanup park released
+[libkrw] pin cleanup lz teardown; releasing squeeze
+[libkrw] pin cleanup draining ANE before benign unload
+[libkrw] pin cleanup benign unloaded
+[libkrw] pin done in 11533.1 ms loops=182 hits=1175
+[libkrw] cal static=0xfffffff03784c000 fileset=0xfffffff037844000 candidate=1/1 slide=0x30840000
+[libkrw] cal out80=0x100000cfef18ecf C=0x39400
+[libkrw] SLIDE_CACHE STORED slide=0x30840000 C=0x39400
+[terminus] legacy F2 ANE backend released (runtime owns ANE transport)
+[terminus] SEALED_TEMPLATE catalog verified (18 families size+sha256 catalog=621e73e6)
+[terminus] carrier plan overrides profile binding: read=read_template(profile read_s5_template) zero=zero_h18_template(profile zero_s5_template) zero_maps=2(profile 1)
+[terminus] KRW target profile-derived: ANE subtype 5 zero_maps=2 geom=redirect
+[terminus] template read_template retarget 7 -> 5
+[terminus] template write_max_template retarget 7 -> 5
+[terminus] template write_exact6_template retarget 7 -> 5
+[terminus] template zero_h18_template retarget 11 -> 5
+[terminus] KRW model templates verified
+[terminus] transport ready clone=direct qos=21
+[terminus] KRW ANE transport ready
+[terminus] runtime ready subtype=5 geom=redirect zero_maps=2 read_native=0 templates=read_template/write_max_template/write_exact6_template/zero_h18_template catalog=18 scratch=0xfffffff03b740e00 host_ctl=0xfffffff03b50c0f0 host_data=0xfffffff03b59a650 host_size=0x1a0 bulk_ctl=0xfffffff03b50c1e0 bulk_data=0xfffffff03b59a8ec bulk=3/4 ack=5/12
+[terminus] runtime-init ready=1 direct=0 bulk=0 subtype=5 geom=redirect zero_maps=2 read_native=0 templates=read_template/write_max_template/write_exact6_template/zero_h18_template ops reads=0 writes=0 relay=0 bulk_reads=0 windows=0 ack_polls=0 observed=0 zero=0 max=0 exact=0 composed=0 loads=4 retargets=4
+[terminus] socket carrier eligible (39-bit); Terminus runtime primary with acknowledged bulk setup reads
+[terminus] bulk session begin control=0xfffffff03b50c1e0 data=0xfffffff03b59a8ec ack_control=0xfffffff03b50c118 ack_data=0xfffffff03b59a7f0 flavor=3/5 count=4/12 reads=0 ack_polls=1
+[terminus] setup ready=1 direct=0 bulk=1 subtype=5 geom=redirect zero_maps=2 read_native=0 templates=read_template/write_max_template/write_exact6_template/zero_h18_template ops reads=0 writes=0 relay=0 bulk_reads=0 windows=0 ack_polls=1 observed=0 zero=1 max=13 exact=1 composed=1 loads=4 retargets=4
+[libkrw] PROC_ANCHOR pid_hash proc=0xffffffde1be97960 pid=3396 duration_ms=70.3
+[libkrw] PROC_WALK done rc=0 duration_ms=70.3
+[libkrw] CONTEXT_VERIFY PASS proc=0xffffffde1be97960 task=0xffffffde1be980c8 proc_ro=0xffffffdce8012668
+[terminus] bulk session end reads=74 windows=74 ack_polls=50 observed_writes=1
+[terminus] socket-setup-bulk-end ready=1 direct=0 bulk=0 subtype=5 geom=redirect zero_maps=2 read_native=0 templates=read_template/write_max_template/write_exact6_template/zero_h18_template ops reads=71 writes=1 relay=0 bulk_reads=74 windows=74 ack_polls=50 observed=1 zero=18 max=63 exact=1 composed=14 loads=4 retargets=4
+[libkrw] SOCKET_CARRIER ACTIVE page_pa=0x804c98000 alias=0xfffffff19baa0000 socket=0xffffffde1b200b80 scratch=0xfffffff03b743610
+[libkrw] SOCKET_CARRIER active; Terminus runtime retained for direct fallback/resume/selftest (bulk setup reads completed)
+[terminus] socket-active ready=1 direct=0 bulk=0 subtype=5 geom=redirect zero_maps=2 read_native=0 templates=read_template/write_max_template/write_exact6_template/zero_h18_template ops reads=71 writes=1 relay=0 bulk_reads=74 windows=74 ack_polls=50 observed=1 zero=18 max=63 exact=1 composed=14 loads=4 retargets=4
+[libkrw] init done in 18034.2 ms
+[libkrw] init ok slide=0x30840000 C=0x39400 proc=0xffffffde1be97960 task=0xffffffde1be980c8 proc_ro=0xffffffdce8012668 ucred=0xffffffdd35fb8070 pmap=0xffffffde1be28680
+(ds) exploit success!
+(ds) kernel_base:  0xfffffff037844000
+(ds) kernel_slide: 0x30840000
+[terminus] ready ready=1 direct=0 bulk=0 subtype=5 geom=redirect zero_maps=2 read_native=0 templates=read_template/write_max_template/write_exact6_template/zero_h18_template ops reads=71 writes=1 relay=0 bulk_reads=74 windows=74 ack_polls=50 observed=1 zero=18 max=63 exact=1 composed=14 loads=4 retargets=4
+[selftest] slide=0x30840000 kbase=0xfffffff037844000 C=0x39400 carrier=socket terminus=active bulk=0
+[selftest] proc=0xffffffde1be97960 task=0xffffffde1be980c8 proc_ro=0xffffffdce8012668 ucred=0xffffffdd35fb8070 vm_map=0xffffffdc0069ede0 pmap=0xffffffde1be28680
+[selftest] kread64(staticBase=0xfffffff03784c000) r=0 val=0x100000cfeedfacf expect=0x100000cfeedfacf PASS
+[selftest] kread64(filesetBase=0xfffffff037844000) r=0 val=0x100000cfeedfacf expect=0x100000cfeedfacf PASS
+[selftest] kread32/16/8(staticBase)=0xfeedfacf/0xfacf/0xcf
+[selftest] scratch=0xfffffff03b743610 orig=0x0 r=0
+[selftest] kwrite64(scratch=0xfffffff03b743610,0x4141414141414141) r=0 verify=0x4141414141414141 PASS dt=0.0ms
+[selftest] kwrite64 restore r=0 verify=0x0 expect=0x0 PASS dt=0.0ms
+[selftest] kwrite32(scratch+4,0x42424242) r=0 verify=0x42424242 PASS
+[selftest] kwrite16(scratch+6,0x4343) r=0 verify=0x4343 PASS
+[selftest] kwrite8(scratch+7,0x44) r=0 verify=0x44 PASS
+[selftest] final restore verify=0x0 expect=0x0 PASS
+[selftest] kread64 latency avg=0.0ms (8 ops)
+[selftest] kwrite64 latency avg=0.0ms (2 ops)
+[selftest] done
+(ds) libkrw ready: slide=0x30840000 kbase=0xfffffff037844000 C=0x39400 proc=0xffffffde1be97960 task=0xffffffde1be980c8
+(ds) libkrw ctx: proc_ro=0xffffffdce8012668 ucred=0xffffffdd35fb8070 vm_map=0xffffffdc0069ede0 pmap=0xffffffde1be28680
+(ds) libkrw ane cap: D=0x0 max=0x0 mode=0 loads=3
+(ds) terminus runtime: direct=0 bulk=0 carrier=socket
+(ds) libkrw selftest rc=0
+(ds) exploit success!
+(ds) kernel_base:  0xfffffff037844000
+(ds) kernel_slide: 0x30840000
+(sbx) escaped! (seed, file+xattr verified)
+(vfs) vfs_init starting...
+(vfs) heap PAC prefix: 0xffffff0000000000
+(vfs) proc=0xffffffde1be97960 task=0xffffffde1be980c8 (from exploit)
+(vfs) file overwrite ready!
+(vfs) rootvnode via signed global @0xfffffff03b595050: raw=0xffffffdf02144b00 norm=0xffffffdf02144b00
+(vfs) ncache ok: child='dev' vp=0xffffffdf02146200 type=2 dvp_match=1
+(vfs) vfs_init done
+vfs ready!
+(sbx) escaped! (seed, file+xattr verified)
+sandbox escape ready!
+(rc.term) process=SpringBoard proc=0xffffffde1aa5b1e0 task=0xffffffde1aa5b948 pid=537 vmMap=0xffffffdc0069b700
+(rc.term) dbg selfTask=0xffffffde1be980c8 dummyMach=34883
+(rc.term) dummy=0xffffffde1cb1f870 dummyTro=0xffffffdce80b4138 self=0xffffffde1ca90380 ctid=0xee54f
+(rc.term) thread[0]=0xffffffde1cbe0380 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x1000042
+(rc.term) thread[1]=0xffffffde1d682950 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x1000002
+(rc.term) thread[2]=0xffffffde1c9dc380 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x1000002
+(rc.term) thread[3]=0xffffffde1d17a950 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x1000002
+(rc.term) thread[4]=0xffffffde1d21f870 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x1000002
+(rc.term) thread[5]=0xffffffde1d21c380 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x1000002
+(rc.term) thread[6]=0xffffffde1d214b10 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x1000042
+(rc.term) thread[7]=0xffffffde1cbe2950 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x2
+(rc.term) thread[8]=0xffffffde1d6752a0 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x2
+(rc.term) thread[9]=0xffffffde1d291a30 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x2
+(rc.term) thread[10]=0xffffffde1c964380 kstack=0x0 active=0x0 flagsQ=0x2 opts=0x2
+(rc.term) chosen thread=0xffffffde1cbe0380 tro=0xffffffdce8042e10 activeN=0 runN=0 anyN=8
+(rc.term) jop: thread=0xffffffde1cbe0380 flags_q=0x2 flags=0x2
+(rc.term) jop: flags_after=0x3 ok=1
+(rc.term) action check tro=0xffffffdce8042e10 actions=0xffffffdf01815a00 guard_port=0xffffffdfe5455300 expect=0xffffffdfe5455300
+(rc.term) guard: thread=0xffffffde1cbe0380 task=0xffffffde1aa5b948 guard=0x19 ast=0x801000 code=0x2010000000004141
+(rc.term) session ready original_pc=0x24dd74cd4 sp=0x16b561e00 flags=0x1
+(rc.term) scratch mmap=0x751aff4000
+(rc.term) synthetic pthread_create ret=0x0 before=11 broken=0
+(rc.term) synthetic thread=0xffffffde1c80a950 port=0x759db pthread=0x108f87000
+(rc.term) synthetic action tro=0xffffffdce80b4e20 actions=0xffffffdf01828600 guard_port=0xffffffdfe5455300 badacc_port=0xffffffdfe5455300 expect=0xffffffdfe5455300
+(rc.term) jop: thread=0xffffffde1c80a950 flags_q=0x2 flags=0x2
+(rc.term) jop: flags_after=0x3 ok=1
+(rc.term) guard: thread=0xffffffde1c80a950 task=0xffffffde1aa5b948 guard=0x19 ast=0x1020 code=0x2010000000004141
+(rc.term) resume_synth: got original return fault pc=0x401
+(rc.term) resume_synth: got synthetic guard pc=0x1963b6914
+(rc.term) resume_synth: gotOrig=1 gotSynth=1
+(rc.term) synthetic resume both=1
+(rc.term) SWITCHED to synthetic thread=0xffffffde1c80a950 orig_pc=0x1963b6914
+(rc.term) original thread restored jopCleared=1 actionsCleared=1
+(rc.term) Finished successfully (synthetic=1 thread=0xffffffde1c80a950)
+remote call initialized on SpringBoard
+(vfs) 'mobile' not in ncache

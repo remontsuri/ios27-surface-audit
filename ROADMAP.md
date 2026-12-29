@@ -1,7 +1,20 @@
 # Roadmap
 
-Open branches only. Each one carries a stop condition and the experiment that would kill it —
-if the kill condition is met, the branch is closed in writing and not retried.
+Open branches, plus the one branch that was reached. Each open branch carries a stop
+condition and the experiment that would kill it — if the kill condition is met, the branch is
+closed in writing and not retried.
+
+## Reached branch (kept for reference, not open)
+
+**ANE F2 / Terminus — kernel read/write on 24A446.** On 2026-12-29 a locally built lara-f2
+v1.1.3 using the public Terminus ANE plane-ID primitive obtained data-only 64-bit kernel
+read/write on iPhone14,7 / iOS 27.0.1 (24A446): `CONTEXT_VERIFY PASS`, `SOCKET_CARRIER ACTIVE`,
+`libkrw selftest rc=0`, `vfs ready!`, `sandbox escape ready!`, and `remote call initialized on
+SpringBoard`. Full mechanism, evidence and falsifier: [`docs/13-terminus-ane-f2-kernel-rw.md`](docs/13-terminus-ane-f2-kernel-rw.md).
+This does not provide kernel code execution or persistence; the remaining goal is not an open
+branch tracked here.
+
+---
 
 Two of them are a few days of work; one is a half-day of static analysis.
 

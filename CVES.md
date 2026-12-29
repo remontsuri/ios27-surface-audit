@@ -29,6 +29,13 @@ Status vocabulary:
 | [CVE-2026-112665](cves/112665.md) | kernel | KASLR / layout disclosure | **documented only** (no PoC to test) | [cves/112665](cves/112665.md) |
 | [CVE-2026-28992](cves/28992.md) | IOHIDFamily FastPath | privileged user client | **measured — unreachable** | [cves/28992](cves/28992.md) |
 | [CVE-2026-112476](cves/112476.md) | kernel / `ipc_port` request table | OOB read (advisory) / UAF (one lab) | **documented only** (corrected: not a leak) | [cves/112476](cves/112476.md) |
+| [CVE-2026-132412](cves/132412.md) | AppleFSCompressionTypeZlib / decmpfs | uninitialized page disclosure (KASLR slide) | **reproduced — partial** (slide pinned on device by lara-f2's lzfse_bvxn trigger; leak not independently reimplemented) | [docs/13](docs/13-terminus-ane-f2-kernel-rw.md) |
+
+## Non-CVE primitives reached on this device
+
+| Primitive | Component | Our status | Where |
+|---|---|---|---|
+| ANE F2 plane-ID (Terminus, no CVE number in the public material we read) | `AppleH11ANEInterface` | **measured — kernel R/W (data-only)** | [docs/13](docs/13-terminus-ane-f2-kernel-rw.md) |
 
 ## Seen in the corpus, not measured here
 

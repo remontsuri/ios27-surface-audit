@@ -19,8 +19,10 @@ negative result is what stops the next person from repeating the same month of w
   controllable, or provably not" without fooling yourself.
 * **A roadmap** for the branches that are still open (`ROADMAP.md`).
 
-It is **not** an exploit, a jailbreak, or a set of weaponised primitives. Nothing here
-achieves kernel read/write.
+It is **not** an exploit, a jailbreak, or a set of weaponised primitives. The audit's own
+probes did not achieve kernel read/write; a public ANE F2 / Terminus kernel read/write path
+was later reproduced on this device through lara-f2 and is recorded in
+[`docs/13`](docs/13-terminus-ane-f2-kernel-rw.md) (data-only, no kernel code execution).
 
 ## Status of the branches
 
@@ -34,6 +36,7 @@ achieves kernel read/write.
 | ImageIO planar TIFF decode | check absent on 24A446, no file-driven trigger found | [docs/10](docs/10-imageio-tiff-planar.md) |
 | MobileGestalt cache, `bad_query` class 13 | userland / out of window | [docs/06](docs/06-mobilegestalt-and-userland-paths.md) |
 | QEMU guest, Cinder27, SPTM DART | not viable as entry points | [docs/07](docs/07-platform-limits.md) |
+| ANE F2 / Terminus (public kernel R/W) | **kernel R/W reached (data-only)** — this is the one positive branch; it is not a jailbreak | [docs/13](docs/13-terminus-ane-f2-kernel-rw.md) |
 
 Open branches and their stop conditions are in [`ROADMAP.md`](ROADMAP.md).
 
@@ -68,10 +71,13 @@ which is the correct answer for a reader without the same binaries.
 What can be run directly from this repository:
 
 ```sh
-python tools/gate.py        # re-checks the closures against the published evidence
-python -m pytest            # tests over the verdict parsers
+python tools/gate.py        # re-checks the closures against the published evidence (6 gates)
+python -m pytest            # tests over the verdict parsers and gate evaluators
 pre-commit run --all-files  # the same file-hygiene and secret checks any contributor gets
 ```
+
+The on-device Terminus evidence is in [`evidence/13-terminus-krw.log`](evidence/13-terminus-krw.log)
+(extracted from a device log by `tools/sanitize_evidence.py`); the raw log is not distributed.
 
 Probe apps used on the device were signed with a personal development certificate and
 installed over a USB multiplexer relay; that infrastructure is intentionally not included.
@@ -83,11 +89,11 @@ README.md      this file
 CVES.md        register: every CVE touched, with our measurement status and falsifier
 ROADMAP.md     open branches, stop conditions, kill criteria
 cves/          one file per CVE we measured: what we saw, why the status is what it is
-docs/          one file per branch: claim, method, evidence, falsification
-evidence/      sanitized measurement logs the claims rest on
+docs/          one file per branch: claim, method, evidence, falsification; docs/15 is the architecture-deepening analysis
+evidence/      sanitized measurement logs the claims rest on (evidence/13 is the Terminus kernel R/W log excerpt)
 probes/        on-device probe sources that produced the evidence
-tools/         gate.py (closure gate), sanitize_evidence.py, verdict parsers
-tests/         tests for the verdict parsers
+tools/         gate.py (closure gates), sanitize_evidence.py, verdict parsers, iosurf_dispatch.py
+tests/         tests for the verdict parsers and gate evaluators
 ```
 
 ## A note on what "closed" means here

@@ -220,8 +220,8 @@ evidence and returns one of three verdicts:
 `SKIP` is not a pass. It is the correct answer for a reader who does not hold the same
 binaries, and it is deliberately not counted as evidence in either direction.
 
-The gate set is small on purpose - one gate per closure that rests on a log file, plus one
-gate that re-runs the test suite:
+The gate set is small on purpose - one gate per claim that rests on a log file (closure or
+positive measurement, including `G-TERMINUS-KRW`), plus one gate that re-runs the test suite:
 
 ```
 python tools/gate.py          # all gates; exit 0 only when nothing FAILs

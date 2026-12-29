@@ -26,38 +26,72 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
+from typing import Callable, Mapping
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from tools.ave2_checks import accepted, overflow_reachable, parse_set_rows  # noqa: E402
+from tools.bytestream_verdict import RC_WRITE_REFUSED, parse_w_line  # noqa: E402
+
 PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
+EVIDENCE_DIR = os.path.join(ROOT, "evidence")
 
 
-def read(name: str) -> str | None:
-    path = os.path.join(ROOT, "evidence", name)
+@dataclass(frozen=True)
+class GateResult:
+    """Structured result of one gate. Keeps main() free of gate logic."""
+
+    id: str
+    verdict: str
+    claim: str
+    detail: str
+    kill: str
+
+
+@dataclass(frozen=True)
+class Gate:
+    """A gate is: id, claim, kill command, evidence files, and a pure evaluator.
+
+    The evaluator receives {evidence_file_name: text} and returns (verdict, detail). It
+    never reads files or knows paths, so it can be tested with literal log lines.
+    """
+
+    id: str
+    claim: str
+    kill: str
+    evidence: tuple[str, ...]
+    evaluate: Callable[[Mapping[str, str]], tuple[str, str]]
+
+
+def read(name: str, evidence_dir: str | None = None) -> str | None:
+    path = os.path.join(evidence_dir or EVIDENCE_DIR, name)
     if not os.path.exists(path):
         return None
     with io.open(path, encoding="utf-8", errors="replace") as fh:
         return fh.read()
 
 
-def g_bytestream_write():
+# ---------------------------------------------------------------------------
+# Pure verdict functions: log text in, (verdict, detail) out.
+# ---------------------------------------------------------------------------
+
+def verdict_bytestream_write(text: str) -> tuple[str, str]:
     """All external write attempts are refused by the service."""
-    text = read("02-bytestream-write.log")
-    if text is None:
-        return SKIP, "evidence/02-bytestream-write.log absent"
-    refused = len(re.findall(r"REFUSED code=-12878", text))
-    opened = len(re.findall(r"\|fd=\d+\|fl=0x0\|", text))  # read-only descriptors only
-    writes = len(re.findall(r"\|wr=[1-9]", text))
-    detail = f"refused={refused} read_only_fds={opened} successful_writes={writes}"
+    rows = [r for r in (parse_w_line(line) for line in text.splitlines()) if r]
+    refused = sum(1 for r in rows if r.get("code") == RC_WRITE_REFUSED)
+    read_only = sum(1 for r in rows if "fd" in r and r.get("fl") == 0)
+    writes = sum(1 for r in rows if isinstance(r.get("wr"), int) and r["wr"] > 0)
+    detail = f"refused={refused} read_only_fds={read_only} successful_writes={writes}"
     if writes or refused == 0:
         return FAIL, detail
     return PASS, detail
 
 
-def g_bytestream_read():
+def verdict_bytestream_read(text: str) -> tuple[str, str]:
     """Only whitelisted paths are vended; keychain, TCC and messages are refused."""
-    text = read("02-bytestream-read.log")
-    if text is None:
-        return SKIP, "evidence/02-bytestream-read.log absent"
     vended = re.findall(r"^(\S+): VENDED", text, re.M)
     refused = re.findall(r"^TRAV (\S.*?): refused code=(-\d+)", text, re.M)
     secret = {"keychain", "tcc", "sms"}
@@ -68,25 +102,19 @@ def g_bytestream_read():
     return PASS, detail
 
 
-def g_ave2():
+def verdict_ave2(text: str) -> tuple[str, str]:
     """No client count above the kernel array capacity was accepted."""
-    text = read("03-ave2-capacity.log")
-    if text is None:
-        return SKIP, "evidence/03-ave2-capacity.log absent"
-    rows = re.findall(r"^\S+\s+n=(\d+)\s+set=(-?\d+)", text, re.M)
+    rows = parse_set_rows(text)
     if not rows:
         return SKIP, "no n=/set= lines"
-    accepted = [(int(n), int(s)) for n, s in rows if int(s) == 0]
-    over = [n for n, _ in accepted if n > 8]
-    detail = f"rows={len(rows)} accepted={len(accepted)} accepted_above_capacity={over or 'none'}"
+    accepted_rows = [(n, s) for _tag, n, s in rows if accepted(s)]
+    over = [n for n, _ in accepted_rows if overflow_reachable(n)]
+    detail = f"rows={len(rows)} accepted={len(accepted_rows)} accepted_above_capacity={over or 'none'}"
     return (FAIL if over else PASS), detail
 
 
-def g_ifaddr():
+def verdict_ifaddr(text: str) -> tuple[str, str]:
     """Interface address lengths never exceed the 8-byte limit the parser assumes."""
-    text = read("04-interface-lengths.log")
-    if text is None:
-        return SKIP, "evidence/04-interface-lengths.log absent"
     alen = [int(x) for x in re.findall(r"alen=(\d+)", text)]
     if not alen:
         return SKIP, "no alen= fields"
@@ -94,7 +122,37 @@ def g_ifaddr():
     return (FAIL if max(alen) > 8 else PASS), detail
 
 
-def g_tests():
+TERMINUS_KRW_MARKERS = (
+    "CONTEXT_VERIFY PASS",
+    "SOCKET_CARRIER ACTIVE",
+    "init ok slide=0x",
+    "(ds) exploit success!",
+    "[selftest] done",
+    "(ds) libkrw selftest rc=0",
+    "vfs ready!",
+    "sandbox escape ready!",
+    "remote call initialized on SpringBoard",
+)
+
+
+def verdict_terminus_krw(text: str) -> tuple[str, str]:
+    """Terminus / ANE F2 delivers kernel R/W on 24A446 and the selftest passes."""
+    missing = [m for m in TERMINUS_KRW_MARKERS if m not in text]
+    m_slide = re.search(r"slide pinned (0x[0-9a-fA-F]+)", text)
+    m_kbase = re.search(r"kernel_base:\s+(0x[0-9a-fA-F]+)", text)
+    panic_lines = len(re.findall(r"(?im)^.*panic.*$", text))
+    slide = m_slide.group(1) if m_slide else "none"
+    kbase = m_kbase.group(1) if m_kbase else "none"
+    detail = (f"markers={len(TERMINUS_KRW_MARKERS) - len(missing)}/{len(TERMINUS_KRW_MARKERS)} "
+              f"slide={slide} kbase={kbase} panic_lines={panic_lines}")
+    if missing:
+        detail += " missing=" + ",".join(missing)
+    if missing or not m_slide or not m_kbase or panic_lines:
+        return FAIL, detail
+    return PASS, detail
+
+
+def verdict_tests(_text: Mapping[str, str] | None = None) -> tuple[str, str]:
     """The published parsers still reproduce their verdicts on the published evidence."""
     if not os.path.isdir(os.path.join(ROOT, "tests")):
         return SKIP, "tests/ absent"
@@ -110,45 +168,106 @@ def g_tests():
     return (PASS if proc.returncode == 0 else FAIL), summary
 
 
-GATES = [
-    ("G-112706-WRITE", "bytestream service refuses every write, including the caller's own container",
-     "produce one successful write through the service", g_bytestream_write),
-    ("G-112706-READ", "bytestream service only vends whitelisted media/system paths",
-     "vendor a keychain / TCC / messages descriptor", g_bytestream_read),
-    ("G-AVE2", "VideoToolbox rejects layer-ID counts above the kernel array capacity",
-     "get n>8 accepted by MVHEVCVideoLayerIDs / HEVCAuxiliaryLayerIDs", g_ave2),
-    ("G-RTM", "no interface reports an address length above 8, so the parser precondition fails",
-     "find an interface with sdl_alen>8", g_ifaddr),
-    ("G-TESTS", "published verdict parsers reproduce their results", "break a parser test", g_tests),
+# ---------------------------------------------------------------------------
+# Gate registry and runner.
+# ---------------------------------------------------------------------------
+
+GATES: list[Gate] = [
+    Gate(
+        id="G-112706-WRITE",
+        claim="bytestream service refuses every write, including the caller's own container",
+        kill="produce one successful write through the service",
+        evidence=("02-bytestream-write.log",),
+        evaluate=lambda t: verdict_bytestream_write(t["02-bytestream-write.log"]),
+    ),
+    Gate(
+        id="G-112706-READ",
+        claim="bytestream service only vends whitelisted media/system paths",
+        kill="vendor a keychain / TCC / messages descriptor",
+        evidence=("02-bytestream-read.log",),
+        evaluate=lambda t: verdict_bytestream_read(t["02-bytestream-read.log"]),
+    ),
+    Gate(
+        id="G-AVE2",
+        claim="VideoToolbox rejects layer-ID counts above the kernel array capacity",
+        kill="get n>8 accepted by MVHEVCVideoLayerIDs / HEVCAuxiliaryLayerIDs",
+        evidence=("03-ave2-capacity.log",),
+        evaluate=lambda t: verdict_ave2(t["03-ave2-capacity.log"]),
+    ),
+    Gate(
+        id="G-RTM",
+        claim="no interface reports an address length above 8, so the parser precondition fails",
+        kill="find an interface with sdl_alen>8",
+        evidence=("04-interface-lengths.log",),
+        evaluate=lambda t: verdict_ifaddr(t["04-interface-lengths.log"]),
+    ),
+    Gate(
+        id="G-TERMINUS-KRW",
+        claim="Terminus / ANE F2 reaches kernel R/W on 24A446 and its selftest passes",
+        kill="show a 24A446 run without CONTEXT_VERIFY PASS / SOCKET_CARRIER ACTIVE / libkrw selftest rc=0",
+        evidence=("13-terminus-krw.log",),
+        evaluate=lambda t: verdict_terminus_krw(t["13-terminus-krw.log"]),
+    ),
+    Gate(
+        id="G-TESTS",
+        claim="published verdict parsers reproduce their results",
+        kill="break a parser test",
+        evidence=(),
+        evaluate=verdict_tests,
+    ),
 ]
 
 
-def main(argv):
+def _load_evidence(gate: Gate, evidence_dir: str | None = None) -> tuple[dict[str, str] | None, str]:
+    texts: dict[str, str] = {}
+    for name in gate.evidence:
+        text = read(name, evidence_dir)
+        if text is None:
+            return None, f"evidence/{name} absent"
+        texts[name] = text
+    return texts, ""
+
+
+def run_gate(gate: Gate, evidence_dir: str | None = None) -> GateResult:
+    texts, missing = _load_evidence(gate, evidence_dir)
+    if texts is None:
+        return GateResult(gate.id, SKIP, gate.claim, missing, gate.kill)
+    try:
+        verdict, detail = gate.evaluate(texts)
+    except Exception as exc:  # an unreadable artifact is SKIP, never PASS
+        verdict, detail = SKIP, f"{type(exc).__name__}: {exc}"
+    return GateResult(gate.id, verdict, gate.claim, detail, gate.kill)
+
+
+def run_gates(
+    gates: list[Gate] | None = None,
+    only: list[str] | None = None,
+    evidence_dir: str | None = None,
+) -> list[GateResult]:
+    selected = GATES if gates is None else gates
+    if only:
+        selected = [g for g in selected if g.id in only]
+    return [run_gate(g, evidence_dir) for g in selected]
+
+
+def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("only", nargs="*")
     ap.add_argument("--json", default=None)
     args = ap.parse_args(argv[1:])
 
-    results = []
-    for gid, claim, kill, fn in GATES:
-        if args.only and gid not in args.only:
-            continue
-        try:
-            verdict, detail = fn()
-        except Exception as exc:  # an unreadable artifact is SKIP, never PASS
-            verdict, detail = SKIP, f"{type(exc).__name__}: {exc}"
-        results.append({"id": gid, "verdict": verdict, "claim": claim,
-                        "detail": detail, "kill": kill})
-        print(f"{gid:<16} {verdict:<4} {claim}")
-        print(f"{'':<21} {detail}")
-        print(f"{'':<21} kill: {kill}")
+    results = run_gates(only=args.only or None)
+    for r in results:
+        print(f"{r.id:<16} {r.verdict:<4} {r.claim}")
+        print(f"{'':<21} {r.detail}")
+        print(f"{'':<21} kill: {r.kill}")
 
-    counts = {v: sum(1 for r in results if r["verdict"] == v) for v in (PASS, FAIL, SKIP)}
+    counts = {v: sum(1 for r in results if r.verdict == v) for v in (PASS, FAIL, SKIP)}
     print(f"\nTOTAL pass={counts[PASS]} fail={counts[FAIL]} skip={counts[SKIP]}")
 
     if args.json:
         with io.open(args.json, "w", encoding="utf-8") as fh:
-            json.dump(results, fh, indent=2)
+            json.dump([r.__dict__ for r in results], fh, indent=2)
         print(f"json -> {args.json}")
 
     return 0 if counts[FAIL] == 0 else 1

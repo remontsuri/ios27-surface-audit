@@ -25,18 +25,23 @@ _SET_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s+n=(\d+)\s+set=(-?\d+)\s*$")
 _ENC_RE = re.compile(r"^C_enc(\d+)=(-?\d+)\s+flags=(-?\d+)\s*$")
 
 
+def parse_set_rows(text):
+    """Every property measurement line, in order, duplicates preserved."""
+    rows = []
+    for line in text.splitlines():
+        m = _SET_RE.match(line.strip())
+        if m:
+            rows.append((m.group(1), int(m.group(2)), int(m.group(3))))
+    return rows
+
+
 def parse_sets(text):
     """Every property measurement in the log text -> set of (tag, n, status).
 
     Duplicates collapse: the probe writes the log incrementally, so the same line
     appears many times.
     """
-    rows = set()
-    for line in text.splitlines():
-        m = _SET_RE.match(line.strip())
-        if m:
-            rows.add((m.group(1), int(m.group(2)), int(m.group(3))))
-    return rows
+    return set(parse_set_rows(text))
 
 
 def parse_encode(text):
